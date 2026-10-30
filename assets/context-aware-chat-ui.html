@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Context-Aware AI Chat Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 280px;
+            height: 100vh;
+            gap: 1px;
+            background: #1a1a1a;
+        }
+
+        /* Context Timeline Panel */
+        .context-panel {
+            background: #111;
+            border-right: 1px solid #333;
+            overflow: hidden;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .context-panel h3 {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .context-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .icon-button {
+            background: transparent;
+            border: 1px solid #333;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .icon-button:hover {
+            border-color: #4a4aff;
+            background: rgba(74, 74, 255, 0.1);
+        }
+
+        .icon-button::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: #ccc;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .icon-button:hover::after {
+            opacity: 1;
+        }
+
+        .minimap {
+            width: 100%;
+            height: 120px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .minimap-content {
+            padding: 4px;
+            font-size: 2px;
+            line-height: 1.2;
+            font-family: monospace;
+            color: #666;
+        }
+
+        .minimap-line {
+            height: 3px;
+            background: #333;
+            margin-bottom: 1px;
+            border-radius: 1px;
+        }
+
+        .minimap-line.user {
+            background: #4a4aff;
+            opacity: 0.6;
+        }
+
+        .minimap-line.ai {
+            background: #00ff88;
+            opacity: 0.6;
+        }
+
+        .minimap-window {
+            position: absolute;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: opacity 0.3s;
+            cursor: grab;
+        }
+
+        .minimap-window.disabled {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .minimap-window.dragging {
+            cursor: grabbing;
+        }
+
+        .minimap-window::before,
+        .minimap-window::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 8px;
+            cursor: ns-resize;
+            z-index: 1;
+        }
+
+        .minimap-window::before {
+            top: -4px;
+        }
+
+        .minimap-window::after {
+            bottom: -4px;
+        }
+
+        .timeline-container {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #333;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 10px;
+            background: #444;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .timeline-item.selected {
+            background: #2a2a3a;
+            border: 1px solid #4a4aff;
+        }
+
+        .timeline-item.selected::before {
+            background: #4a4aff;
+            box-shadow: 0 0 10px #4a4aff;
+        }
+
+        .timeline-item:hover {
+            background: #222;
+        }
+
+        .context-window {
+            position: relative;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(74, 74, 255, 0.1);
+            border: 2px dashed #4a4aff;
+            border-radius: 12px;
+        }
+
+        .window-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .toggle-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .window-slider {
+            margin-top: 20px;
+            transition: opacity 0.3s;
+        }
+
+        .window-slider.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .window-slider label {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .window-slider input[type="range"] {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* Main Chat Area */
+        .chat-area {
+            display: flex;
+            flex-direction: column;
+            background: #0a0a0a;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .fork-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .fork-indicator .branch-icon {
+            width: 20px;
+            height: 20px;
+            fill: #4a4aff;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: #4a4aff;
+        }
+
+        .message.ai .message-avatar {
+            background: #00ff88;
+            color: #000;
+        }
+
+        .message-content {
+            flex: 1;
+        }
+
+        .message-text {
+            background: #1a1a1a;
+            padding: 12px 16px;
+            border-radius: 12px;
+            line-height: 1.5;
+        }
+
+        .message-actions {
+            margin-top: 8px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-action {
+            padding: 4px 12px;
+            background: transparent;
+            border: 1px solid #333;
+            border-radius: 16px;
+            color: #888;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .message-action:hover {
+            border-color: #4a4aff;
+            color: #4a4aff;
+        }
+
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid #333;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .input-field {
+            flex: 1;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #e0e0e0;
+            font-size: 14px;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #4a4aff;
+        }
+
+        .send-button {
+            padding: 10px 20px;
+            background: #4a4aff;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .send-button:hover {
+            background: #5a5aff;
+            transform: translateY(-1px);
+        }
+
+        /* Fork Tree Panel */
+        .fork-panel {
+            background: #111;
+            border-left: 1px solid #333;
+            padding: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .fork-panel h3 {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .fork-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .fork-tree-container {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .fork-tree {
+            position: relative;
+        }
+
+        .fork-node {
+            position: relative;
+            margin-bottom: 20px;
+            padding-left: 20px;
+        }
+
+        .fork-node::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 10px;
+            width: 15px;
+            height: 2px;
+            background: #333;
+        }
+
+        .fork-content {
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .fork-content:hover {
+            background: #222;
+        }
+
+        .fork-content.active {
+            background: #2a2a3a;
+            border: 1px solid #00ff88;
+        }
+
+        .fork-label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .fork-preview {
+            font-size: 13px;
+            color: #ccc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .context-controls {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+        }
+
+        .context-button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+        }
+
+        .context-button:hover {
+            border-color: #4a4aff;
+            color: #4a4aff;
+        }
+
+        .context-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .context-info strong {
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Context Timeline Panel -->
+        <div class="context-panel">
+            <h3>Context Timeline</h3>
+            
+            <div class="context-actions">
+                <button class="icon-button" data-tooltip="Save Preset">💾</button>
+                <button class="icon-button" data-tooltip="Load Preset">📂</button>
+                <button class="icon-button" data-tooltip="Export Context">📤</button>
+                <button class="icon-button" data-tooltip="Clear Selection">🗑️</button>
+            </div>
+
+            <div class="minimap" id="minimap">
+                <div class="minimap-content">
+                    <div class="minimap-line user"></div>
+                    <div class="minimap-line ai"></div>
+                    <div class="minimap-line user"></div>
+                    <div class="minimap-line ai"></div>
+                    <div class="minimap-line user"></div>
+                    <div class="minimap-line ai"></div>
+                    <div class="minimap-line user"></div>
+                    <div class="minimap-line ai"></div>
+                </div>
+                <div class="minimap-window" id="minimapWindow" style="top: 20%; height: 40%;"></div>
+            </div>
+
+            <div class="timeline-container">
+                <div class="timeline">
+                    <div class="timeline-item selected">
+                        <div>User: Hello, I need help with...</div>
+                    </div>
+                    <div class="timeline-item selected">
+                        <div>AI: I'd be happy to help you...</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div>User: Can you explain more about...</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div>AI: Certainly! Let me break down...</div>
+                    </div>
+                    <div class="timeline-item selected">
+                        <div>User: What about the specific case...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="context-window">
+                <div class="window-toggle">
+                    <input type="checkbox" id="windowToggle" class="toggle-checkbox" checked>
+                    <label for="windowToggle" style="font-size: 12px;">Enable Sliding Window</label>
+                </div>
+                <div style="font-size: 11px; color: #666;">
+                    Current: 3 messages<br>
+                    Position: Mid-conversation
+                </div>
+            </div>
+
+            <div class="window-slider" id="windowSlider">
+                <label>Window Size</label>
+                <input type="range" id="windowSizeRange" min="1" max="10" value="3">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: #666; margin-top: 5px;">
+                    <span>1</span>
+                    <span>5</span>
+                    <span>10</span>
+                </div>
+            </div>
+
+            <div class="context-controls">
+                <button class="context-button">Auto-Select Relevant</button>
+            </div>
+
+            <div class="context-info">
+                <strong>Context Stats</strong><br>
+                Selected: 3 of 5 messages<br>
+                Tokens: ~420<br>
+                Coverage: 60%
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <h2>AI Chat</h2>
+                <div class="fork-indicator">
+                    <svg class="branch-icon" viewBox="0 0 24 24">
+                        <path d="M6 3v12c0 1.1.9 2 2 2h9l3 3V3H6z"/>
+                    </svg>
+                    <span>Branch: Main → Technical Discussion</span>
+                </div>
+            </div>
+
+            <div class="messages-container">
+                <div class="message user">
+                    <div class="message-avatar">U</div>
+                    <div class="message-content">
+                        <div class="message-text">
+                            Hello, I need help with my machine learning project. Can you guide me through setting up a neural network?
+                        </div>
+                        <div class="message-actions">
+                            <button class="message-action">Fork from here</button>
+                            <button class="message-action">Exclude</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="message ai">
+                    <div class="message-avatar">AI</div>
+                    <div class="message-content">
+                        <div class="message-text">
+                            I'd be happy to help you set up a neural network! Let's start with understanding your project requirements. What type of problem are you trying to solve?
+                        </div>
+                        <div class="message-actions">
+                            <button class="message-action">Fork from here</button>
+                            <button class="message-action">Exclude</button>
+                            <button class="message-action">Pin to context</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="message user">
+                    <div class="message-avatar">U</div>
+                    <div class="message-content">
+                        <div class="message-text">
+                            I'm working on image classification. I have a dataset of 10,000 images across 5 categories.
+                        </div>
+                        <div class="message-actions">
+                            <button class="message-action">Fork from here</button>
+                            <button class="message-action">Exclude</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <textarea class="input-field" placeholder="Type your message..." rows="1"></textarea>
+                    <button class="send-button">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fork Tree Panel -->
+        <div class="fork-panel">
+            <h3>Conversation Forks</h3>
+            
+            <div class="fork-actions">
+                <button class="icon-button" data-tooltip="Create Fork">🌿</button>
+                <button class="icon-button" data-tooltip="Merge Branches">🔀</button>
+                <button class="icon-button" data-tooltip="Compare Forks">⚖️</button>
+                <button class="icon-button" data-tooltip="Delete Fork">✂️</button>
+            </div>
+
+            <div class="fork-tree-container">
+                <div class="fork-tree">
+                    <div class="fork-node">
+                        <div class="fork-content active">
+                            <div class="fork-label">Main Branch</div>
+                            <div class="fork-preview">Initial conversation start...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="fork-node" style="margin-left: 20px;">
+                        <div class="fork-content">
+                            <div class="fork-label">Technical Discussion</div>
+                            <div class="fork-preview">Neural network setup...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="fork-node" style="margin-left: 20px;">
+                        <div class="fork-content">
+                            <div class="fork-label">Alternative Approach</div>
+                            <div class="fork-preview">Traditional ML methods...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="fork-node" style="margin-left: 40px;">
+                        <div class="fork-content">
+                            <div class="fork-label">PyTorch Implementation</div>
+                            <div class="fork-preview">Using PyTorch framework...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Demo interactivity
+        document.querySelectorAll('.timeline-item').forEach(item => {
+            item.addEventListener('click', function() {
+                this.classList.toggle('selected');
+                updateMinimap();
+            });
+        });
+
+        document.querySelectorAll('.fork-content').forEach(fork => {
+            fork.addEventListener('click', function() {
+                document.querySelectorAll('.fork-content').forEach(f => f.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        document.querySelectorAll('.message-action').forEach(action => {
+            action.addEventListener('click', function() {
+                if (this.textContent === 'Fork from here') {
+                    alert('Creating new conversation fork from this message...');
+                } else if (this.textContent === 'Exclude') {
+                    this.closest('.message').style.opacity = '0.5';
+                    this.textContent = 'Include';
+                } else if (this.textContent === 'Include') {
+                    this.closest('.message').style.opacity = '1';
+                    this.textContent = 'Exclude';
+                }
+            });
+        });
+
+        // Auto-resize textarea
+        const textarea = document.querySelector('.input-field');
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+
+        // Minimap functionality
+        const minimapWindow = document.getElementById('minimapWindow');
+        const windowToggle = document.getElementById('windowToggle');
+        const windowSlider = document.getElementById('windowSlider');
+        const windowSizeRange = document.getElementById('windowSizeRange');
+        const minimap = document.getElementById('minimap');
+        
+        let isDragging = false;
+        let isResizingTop = false;
+        let isResizingBottom = false;
+        let startY = 0;
+        let startTop = 0;
+        let startHeight = 0;
+
+        // Update minimap based on timeline selection
+        function updateMinimap() {
+            const minimapContent = document.querySelector('.minimap-content');
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            // Clear and rebuild minimap
+            minimapContent.innerHTML = '';
+            timelineItems.forEach((item, index) => {
+                const line = document.createElement('div');
+                line.className = `minimap-line ${index % 2 === 0 ? 'user' : 'ai'}`;
+                if (item.classList.contains('selected')) {
+                    line.style.opacity = '0.8';
+                } else {
+                    line.style.opacity = '0.3';
+                }
+                minimapContent.appendChild(line);
+            });
+        }
+
+        // Window toggle functionality
+        windowToggle.addEventListener('change', function() {
+            if (this.checked) {
+                minimapWindow.classList.remove('disabled');
+                windowSlider.classList.remove('disabled');
+            } else {
+                minimapWindow.classList.add('disabled');
+                windowSlider.classList.add('disabled');
+            }
+        });
+
+        // Window size adjustment via slider
+        windowSizeRange.addEventListener('input', function() {
+            const percentage = (this.value / 10) * 100;
+            minimapWindow.style.height = `${percentage}%`;
+            
+            // Keep window in bounds
+            const currentTop = minimapWindow.offsetTop;
+            const newHeight = (minimap.offsetHeight * percentage) / 100;
+            const maxTop = minimap.offsetHeight - newHeight;
+            
+            if (currentTop + newHeight > minimap.offsetHeight) {
+                minimapWindow.style.top = `${maxTop}px`;
+            }
+        });
+
+        // Minimap window interaction
+        minimapWindow.addEventListener('mousedown', function(e) {
+            const rect = minimapWindow.getBoundingClientRect();
+            const y = e.clientY - rect.top;
+            const edgeThreshold = 8;
+            
+            startY = e.clientY;
+            startTop = minimapWindow.offsetTop;
+            startHeight = minimapWindow.offsetHeight;
+            
+            if (y <= edgeThreshold) {
+                isResizingTop = true;
+            } else if (y >= rect.height - edgeThreshold) {
+                isResizingBottom = true;
+            } else {
+                isDragging = true;
+                minimapWindow.classList.add('dragging');
+            }
+            
+            e.preventDefault();
+        });
+
+        // Update cursor based on mouse position
+        minimapWindow.addEventListener('mousemove', function(e) {
+            if (isDragging || isResizingTop || isResizingBottom) return;
+            
+            const rect = minimapWindow.getBoundingClientRect();
+            const y = e.clientY - rect.top;
+            const edgeThreshold = 8;
+            
+            if (y <= edgeThreshold || y >= rect.height - edgeThreshold) {
+                minimapWindow.style.cursor = 'ns-resize';
+            } else {
+                minimapWindow.style.cursor = 'grab';
+            }
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isDragging && !isResizingTop && !isResizingBottom) return;
+            
+            const deltaY = e.clientY - startY;
+            const minimapHeight = minimap.offsetHeight;
+            
+            if (isDragging) {
+                // Move the window
+                const newTop = startTop + deltaY;
+                const maxTop = minimapHeight - minimapWindow.offsetHeight;
+                
+                if (newTop >= 0 && newTop <= maxTop) {
+                    minimapWindow.style.top = `${newTop}px`;
+                }
+            } else if (isResizingTop) {
+                // Resize from top
+                const newTop = Math.max(0, startTop + deltaY);
+                const newHeight = startHeight - deltaY + (startTop - newTop);
+                
+                if (newHeight >= 20 && newTop >= 0) {
+                    minimapWindow.style.top = `${newTop}px`;
+                    minimapWindow.style.height = `${newHeight}px`;
+                    
+                    // Update slider value
+                    const percentage = (newHeight / minimapHeight) * 100;
+                    windowSizeRange.value = Math.round((percentage / 100) * 10);
+                }
+            } else if (isResizingBottom) {
+                // Resize from bottom
+                const newHeight = startHeight + deltaY;
+                const maxHeight = minimapHeight - startTop;
+                
+                if (newHeight >= 20 && newHeight <= maxHeight) {
+                    minimapWindow.style.height = `${newHeight}px`;
+                    
+                    // Update slider value
+                    const percentage = (newHeight / minimapHeight) * 100;
+                    windowSizeRange.value = Math.round((percentage / 100) * 10);
+                }
+            }
+        });
+
+        document.addEventListener('mouseup', function() {
+            isDragging = false;
+            isResizingTop = false;
+            isResizingBottom = false;
+            minimapWindow.classList.remove('dragging');
+        });
+
+        // Initialize minimap
+        updateMinimap();
+    </script>
+</body>
+</html>

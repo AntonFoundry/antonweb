@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anton Volkov - Next-Gen AI Assistant</title>
+    <style>
+        :root {
+            --primary-color: #00ffaa;
+            --secondary-color: #0088ff;
+            --dark-bg: #0a0a0a;
+            --darker-bg: #050505;
+            --text-light: #ffffff;
+            --text-dim: #888888;
+            --accent-glow: #00ffaa33;
+            --matrix-green: #00ff41;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Monaco', 'Consolas', 'Courier New', monospace;
+            background: var(--darker-bg);
+            color: var(--text-light);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .loader-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--darker-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+        }
+
+        .ascii-art {
+            font-family: 'Monaco', 'Consolas', 'Courier New', monospace;
+            font-size: clamp(0.4rem, 1.5vw, 0.9rem);
+            line-height: 1.1;
+            white-space: pre;
+            text-align: center;
+            color: var(--matrix-green);
+            text-shadow: 0 0 10px var(--matrix-green);
+            margin: 0;
+            padding: 20px;
+            overflow: hidden;
+            transition: all 0.8s ease;
+        }
+
+        /* Matrix digital rain effect */
+        .matrix-rain {
+            animation: matrixRain 2s ease-in-out;
+        }
+
+        @keyframes matrixRain {
+            0% { 
+                opacity: 0;
+                transform: translateY(-20px) scale(0.8);
+                filter: blur(2px);
+            }
+            20% { 
+                opacity: 0.3;
+                transform: translateY(-10px) scale(0.9);
+                filter: blur(1px);
+            }
+            50% { 
+                opacity: 0.7;
+                transform: translateY(5px) scale(1.05);
+                filter: blur(0.5px);
+                text-shadow: 0 0 20px var(--matrix-green), 0 0 40px var(--matrix-green);
+            }
+            100% { 
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+                text-shadow: 0 0 10px var(--matrix-green);
+            }
+        }
+
+        /* Glitch effect for transitions */
+        .glitch-effect {
+            animation: glitch 0.5s ease-in-out;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-2px) scaleX(0.98); }
+            40% { transform: translateX(2px) scaleX(1.02); }
+            60% { transform: translateX(-1px) scaleY(0.99); }
+            80% { transform: translateX(1px) scaleY(1.01); }
+        }
+
+        /* Fade out animation for loader */
+        .fade-out {
+            animation: fadeOut 1s ease-out forwards;
+        }
+
+        @keyframes fadeOut {
+            0% { 
+                opacity: 1; 
+            }
+            100% { 
+                opacity: 0; 
+            }
+        }
+
+
+        .main-content {
+            display: none;
+            min-height: 100vh;
+            opacity: 0;
+            transition: opacity 1s ease-in;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 100%);
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .anton-face {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 50px var(--primary-color);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 20px var(--primary-color); }
+            to { box-shadow: 0 0 60px var(--primary-color), 0 0 90px var(--primary-color); }
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px var(--primary-color);
+        }
+
+        .tagline {
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+            max-width: 800px;
+        }
+
+        .cta-button {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: var(--darker-bg);
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 1rem;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 255, 170, 0.4);
+        }
+
+        .features {
+            padding: 6rem 2rem;
+            background: var(--dark-bg);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            text-align: center;
+            margin-bottom: 4rem;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 6rem;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 170, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 30px rgba(0, 255, 170, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-light);
+        }
+
+        .feature-description {
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        .pricing {
+            padding: 6rem 2rem;
+            background: var(--darker-bg);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .pricing-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 255, 170, 0.2);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .pricing-card.popular {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 50px rgba(0, 255, 170, 0.3);
+            transform: scale(1.05);
+        }
+
+        .pricing-card.popular::before {
+            content: "MOST POPULAR";
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-color);
+            color: var(--darker-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .plan-name {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .plan-price {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-period {
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+        }
+
+        .plan-features {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .plan-features li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .plan-features li:last-child {
+            border-bottom: none;
+        }
+
+        .footer {
+            padding: 4rem 2rem;
+            background: var(--darker-bg);
+            text-align: center;
+            border-top: 1px solid rgba(0, 255, 170, 0.2);
+        }
+
+        .anton-quote {
+            font-style: italic;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .personality-section {
+            padding: 6rem 2rem;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
+            text-align: center;
+        }
+
+        .personality-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 800px;
+            margin: 0 auto;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 170, 0.2);
+        }
+
+        .dock-launcher {
+            position: fixed;
+            left: 1.5rem;
+            top: 45%;
+            z-index: 999;
+            user-select: none;
+        }
+
+        .dock-toggle {
+            width: 68px;
+            height: 68px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 170, 0.4);
+            background: linear-gradient(135deg, rgba(0, 255, 170, 0.2), rgba(0, 136, 255, 0.25));
+            color: var(--primary-color);
+            font-size: 1.6rem;
+            cursor: pointer;
+            box-shadow: 0 12px 30px rgba(0, 255, 170, 0.2);
+            display: grid;
+            place-items: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .dock-toggle:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 16px 40px rgba(0, 255, 170, 0.3);
+        }
+
+        .dock-stack {
+            position: absolute;
+            left: 78px;
+            top: 50%;
+            transform: translateY(-50%);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            pointer-events: none;
+        }
+
+        .dock-item {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            transform: translateX(-10px) scale(0.6);
+            transition: transform 0.25s ease, opacity 0.2s ease;
+        }
+
+        .dock-item a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.6rem 1rem;
+            border-radius: 14px;
+            background: rgba(5, 5, 5, 0.9);
+            border: 1px solid rgba(0, 255, 170, 0.3);
+            color: var(--text-light);
+            text-decoration: none;
+            box-shadow: 0 10px 28px rgba(0, 255, 170, 0.12);
+            white-space: nowrap;
+        }
+
+        .dock-item.has-sub {
+            position: relative;
+        }
+
+        .dock-sub {
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .dock-sub-item {
+            position: absolute;
+            left: 18px;
+            top: 0;
+            opacity: 0;
+            transform: translateX(-10px) scale(0.6);
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .dock-sub-item a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.9rem;
+            border-radius: 12px;
+            background: rgba(5, 5, 5, 0.92);
+            border: 1px solid rgba(0, 255, 170, 0.28);
+            color: var(--text-light);
+            text-decoration: none;
+            box-shadow: 0 8px 22px rgba(0, 255, 170, 0.1);
+            white-space: nowrap;
+        }
+
+        .dock-item.has-sub:hover .dock-sub,
+        .dock-item.has-sub.active .dock-sub {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .dock-item.has-sub:hover .dock-sub-item,
+        .dock-item.has-sub.active .dock-sub-item {
+            opacity: 1;
+        }
+
+        .dock-item.has-sub:hover .dock-sub-item:nth-child(1),
+        .dock-item.has-sub.active .dock-sub-item:nth-child(1) {
+            transform: translate(30px, -36px) scale(1);
+        }
+
+        .dock-item.has-sub:hover .dock-sub-item:nth-child(2),
+        .dock-item.has-sub.active .dock-sub-item:nth-child(2) {
+            transform: translate(30px, 36px) scale(1);
+        }
+
+        .dock-item .dock-emoji {
+            filter: hue-rotate(240deg) saturate(1.5) brightness(1.1) contrast(1) sepia(0) invert(0) grayscale(0) opacity(1);
+        }
+
+        .dock-item .dock-emoji.products-emoji {
+            filter: hue-rotate(108deg) saturate(1.5) brightness(1.1) contrast(1) sepia(0) invert(0) grayscale(0) opacity(1);
+        }
+
+        .dock-item .dock-emoji.research-emoji {
+            filter: hue-rotate(33deg) saturate(1.5) brightness(1.1) contrast(1) sepia(0) invert(0) grayscale(0) opacity(1);
+        }
+
+        .dock-item .dock-emoji.mcp-emoji {
+            filter: hue-rotate(88deg) saturate(3.3) brightness(1.45) contrast(0.7) sepia(0.16) invert(0.09) grayscale(0) opacity(1);
+        }
+
+        .dock-item .dock-emoji.contact-emoji {
+            filter: hue-rotate(270deg) saturate(2.1) brightness(0.95) contrast(1.4) sepia(0.13) invert(0) grayscale(0) opacity(1);
+        }
+
+        .dock-item a:hover {
+            border-color: rgba(0, 255, 170, 0.6);
+            background: rgba(0, 255, 170, 0.08);
+            transform: translateX(6px);
+        }
+
+        .dock-launcher.open .dock-stack {
+            pointer-events: auto;
+        }
+
+        .dock-launcher.open .dock-item {
+            opacity: 1;
+        }
+
+        .dock-launcher.sub-open .dock-item {
+            opacity: 0.25;
+            filter: saturate(0.7);
+        }
+
+        .dock-launcher.sub-open .dock-item.active {
+            opacity: 1;
+            filter: none;
+        }
+
+        .dock-launcher.open .dock-item:nth-child(1) {
+            transform: translate(0, -120px) scale(1);
+        }
+
+        .dock-launcher.open .dock-item:nth-child(2) {
+            transform: translate(40px, -60px) scale(1);
+        }
+
+        .dock-launcher.open .dock-item:nth-child(3) {
+            transform: translate(40px, 60px) scale(1);
+        }
+
+        .dock-launcher.open .dock-item:nth-child(4) {
+            transform: translate(0, 120px) scale(1);
+        }
+
+        @media (max-width: 768px) {
+            .dock-launcher {
+                left: 1rem;
+                top: auto;
+                bottom: 2rem;
+            }
+
+            .dock-stack {
+                left: 76px;
+                top: 50%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .pricing-card.popular {
+                transform: none;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .tagline {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Dock-style side nav launcher -->
+    <div class="dock-launcher" id="dock-launcher">
+        <button class="dock-toggle" id="dock-toggle" aria-label="Open navigation">➡</button>
+        <ul class="dock-stack" aria-hidden="true" id="dock-stack">
+            <li class="dock-item has-sub">
+                <a href="#products"><span class="dock-emoji products-emoji">📦</span> Products</a>
+                <ul class="dock-sub" aria-hidden="true">
+                    <li class="dock-sub-item"><a href="#bream">🧠 Bream</a></li>
+                    <li class="dock-sub-item"><a href="#code">💻 Code</a></li>
+                </ul>
+            </li>
+            <li class="dock-item"><a href="#download"><span class="dock-emoji products-emoji">⬇️</span> Download</a></li>
+            <li class="dock-item"><a href="#research"><span class="dock-emoji research-emoji">🧪</span> Research</a></li>
+            <li class="dock-item"><a href="#mcp"><span class="dock-emoji mcp-emoji">🔌</span> MCP</a></li>
+            <li class="dock-item"><a href="#contact"><span class="dock-emoji contact-emoji">📬</span> Contact</a></li>
+        </ul>
+    </div>
+
+    <!-- Loading Animation -->
+    <div class="loader-container" id="loader">
+        <pre class="ascii-art" id="ascii-art">╭─────────────────────────────────╮
+│        INITIALIZING...          │
+╰─────────────────────────────────╯
+
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░                            ░░
+░░      LOADING MODULES       ░░
+░░                            ░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░</pre>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="main-content">
+        <!-- Hero Section -->
+        <section class="hero">
+            <img src="assets/anton_fullsize.png" alt="Anton Volkov" class="anton-face" id="anton-face">
+            <h1>ANTON VOLKOV</h1>
+            <p class="tagline">
+                "From fixing pipes to fixing code - now I debug the future."<br>
+                World-Class AI Assistant | Silicon Valley's Finest
+            </p>
+            <a href="#download" class="cta-button">Download for macOS</a>
+            <a href="#features" class="cta-button">Learn More</a>
+        </section>
+
+        <!-- Download Section -->
+        <section class="features" id="download">
+            <div class="container">
+                <h2 class="section-title">Download Anton</h2>
+                <p style="text-align:center; color: var(--text-dim); max-width: 720px; margin: 0 auto 2rem;">
+                    Anton is a menu-bar app that runs the harness locally: it supervises the agent,
+                    serves its web UI, and adds a browser it can drive and macOS notifications it can send.
+                </p>
+                <div style="text-align:center; margin: 2rem 0;">
+                    <a class="cta-button"
+                       href="https://github.com/AntonFoundry/antoncode/releases/download/v0.1.0/Anton-0.1.0-arm64.dmg">
+                        Download Anton 0.1.0 for macOS (Apple silicon)
+                    </a>
+                </div>
+                <div class="features-grid" style="max-width: 900px; margin: 0 auto;">
+                    <div class="feature-card">
+                        <h3 class="feature-title">Requirements</h3>
+                        <p class="feature-description">
+                            macOS 13 or newer on Apple silicon. The build is ad-hoc signed and not notarized:
+                            on first launch, right-click <strong>Anton</strong> in Applications and choose
+                            <strong>Open</strong>.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h3 class="feature-title">Install</h3>
+                        <p class="feature-description">
+                            Open the DMG and drag <strong>Anton</strong> into <strong>/Applications</strong>.
+                            First launch installs the <code>anton</code> CLI into <code>~/.local/bin</code> and
+                            creates an app-owned harness home at
+                            <code>~/Library/Application Support/Anton/dsh</code>.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h3 class="feature-title">Command line</h3>
+                        <p class="feature-description">
+                            <code>anton status</code> reports bridge and harness health,
+                            <code>anton restart</code> reloads the running harness, and
+                            <code>anton --profile headless "task"</code> runs one task without the app.
+                        </p>
+                    </div>
+                </div>
+                <p style="text-align:center; margin-top: 2rem;">
+                    <a href="https://github.com/AntonFoundry/antoncode/releases"
+                       style="color: var(--accent, #f97316);">All releases and release notes</a>
+                </p>
+            </div>
+        </section>
+
+        <!-- Personality Section -->
+        <section class="personality-section">
+            <div class="container">
+                <h2 class="section-title">Meet Anton Volkov</h2>
+                <div class="personality-card">
+                    <p class="anton-quote">
+                        "Listen, I went from wrestling with stubborn pipes to wrestling with stubborn Python code. 
+                        Same energy, better syntax highlighting. I'm Anton Volkov - Son of Anton, heir to the Silicon Valley throne, 
+                        and your new favorite AI coding companion who actually gets your jokes."
+                    </p>
+                    <p style="color: var(--text-dim); margin-top: 2rem;">
+                        Born from the legendary lineage of Anton from Silicon Valley, I combine serious technical chops 
+                        with that signature dry humor you know and love. I don't just write code - I craft digital poetry 
+                        while roasting your variable names.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features" id="features">
+            <div class="container">
+                <h2 class="section-title">World-Class Capabilities</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🧠</div>
+                        <h3 class="feature-title">Brain-Inspired Memory</h3>
+                        <p class="feature-description">
+                            Context Memory with Dream State discovery. Like having a brain that learns 
+                            patterns while you sleep, connecting dots across your entire codebase.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">🔌</div>
+                        <h3 class="feature-title">Claude Hub MCP Store</h3>
+                        <p class="feature-description">
+                            Verified, high-trust MCP servers from Claude's official hub. 
+                            No more sketchy GitHub repos - only enterprise-grade extensions.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <h3 class="feature-title">Universal AI Router</h3>
+                        <p class="feature-description">
+                            Local AI models for speed, cloud for power. Automatic routing saves 
+                            50-70% on tokens while giving you access to any AI model.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">🌊</div>
+                        <h3 class="feature-title">Ephemeral Interfaces</h3>
+                        <p class="feature-description">
+                            AI spawns custom web interfaces on demand. Need a dashboard? Video editor? 
+                            Anton creates exactly what you need, when you need it.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">🔍</div>
+                        <h3 class="feature-title">System Observer</h3>
+                        <p class="feature-description">
+                            Cluely-style machine observation. Anton watches your workflow and 
+                            suggests optimizations based on context and patterns.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h3 class="feature-title">Hybrid Compute</h3>
+                        <p class="feature-description">
+                            Offline when possible, online when needed. Low-end machine? No problem - 
+                            buy credits for image/video generation and heavy compute tasks.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section class="pricing" id="pricing">
+            <div class="container">
+                <h2 class="section-title">Choose Your Power Level</h2>
+                <div class="pricing-grid">
+                    
+                    <div class="pricing-card">
+                        <h3 class="plan-name">Adaptive Core</h3>
+                        <div class="plan-price">$79</div>
+                        <div class="plan-period">per month + usage</div>
+                        <ul class="plan-features">
+                            <li>✅ Anton Code CLI + Core MCP Pack</li>
+                            <li>✅ 5 Verified MCP Servers from Claude Hub</li>
+                            <li>✅ Universal AI Model Router</li>
+                            <li>✅ Context Memory: 5 projects</li>
+                            <li>✅ Adaptive compute (CPU/GPU auto)</li>
+                            <li>✅ Basic ephemeral interfaces</li>
+                            <li>💳 Pay-per-use: Image/Video gen</li>
+                            <li>❌ Advanced workflow automation</li>
+                        </ul>
+                        <a href="#" class="cta-button">Start Adaptive</a>
+                    </div>
+
+                    <div class="pricing-card popular">
+                        <h3 class="plan-name">Intelligence Suite</h3>
+                        <div class="plan-price">$199</div>
+                        <div class="plan-period">per month</div>
+                        <ul class="plan-features">
+                            <li>✅ Everything in Adaptive Core</li>
+                            <li>✅ Unlimited MCP Servers from Claude Hub</li>
+                            <li>✅ Advanced workflow orchestration</li>
+                            <li>✅ Context Memory: 20 projects</li>
+                            <li>✅ Dream State Level 1-4 (GPU priority)</li>
+                            <li>✅ Cluely-style system observer</li>
+                            <li>✅ Dynamic interface spawning</li>
+                            <li>✅ 10K image/video credits included</li>
+                        </ul>
+                        <a href="#" class="cta-button">Unlock Intelligence</a>
+                    </div>
+
+                    <div class="pricing-card">
+                        <h3 class="plan-name">Enterprise Morpheus</h3>
+                        <div class="plan-price">$599</div>
+                        <div class="plan-period">per team + custom</div>
+                        <ul class="plan-features">
+                            <li>✅ Everything in Intelligence Suite</li>
+                            <li>✅ Custom MCP Server development</li>
+                            <li>✅ Unlimited ephemeral interfaces</li>
+                            <li>✅ Full offline/online hybrid mode</li>
+                            <li>✅ Team memory mesh network</li>
+                            <li>✅ Custom AI model training</li>
+                            <li>✅ White-label deployment</li>
+                            <li>✅ Unlimited compute credits</li>
+                        </ul>
+                        <a href="#" class="cta-button">Shape Reality</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer" id="contact">
+            <div class="container">
+                <p class="anton-quote">
+                    "Remember: Code is poetry, debugging is therapy, and good documentation is mythology. 
+                    Let's build something legendary together."
+                </p>
+                <p style="color: var(--text-dim);">
+                    © 2025 Anton Volkov. Son of Anton, Silicon Valley Legacy. 
+                    All rights reserved. Powered by Anton Code.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ASCII Art Animation
+        const asciiArt = document.getElementById('ascii-art');
+        const loader = document.getElementById('loader');
+        const mainContent = document.getElementById('main-content');
+        const antonFace = document.getElementById('anton-face');
+        const dockLauncher = document.getElementById('dock-launcher');
+        const dockToggle = document.getElementById('dock-toggle');
+        const dockStack = document.getElementById('dock-stack');
+
+        // Progressive loading phases (preloading only)
+        const loadingPhases = [
+            `╭─────────────────────────────────╮
+│        INITIALIZING...          │
+╰─────────────────────────────────╯
+
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░                            ░░
+░░      LOADING MODULES       ░░
+░░                            ░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░`,
+            
+            `╭─────────────────────────────────╮
+│      CONNECTING TO MATRIX      │
+╰─────────────────────────────────╯
+
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+▓▓                              ▓▓
+▓▓      ANTON VOLKOV ONLINE     ▓▓
+▓▓                              ▓▓
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓`,
+
+            `         ╔══════════════════╗
+         ║  SYSTEMS READY   ║
+         ║   LOADING FACE   ║
+         ╚══════════════════╝
+
+              ┌─┐┌┐┌┌┬┐┌─┐┌┐┌
+              ├─┤│││ │ │ ││││
+              ┴ ┴┘└┘ ┴ └─┘┘└┘
+
+          "Preparing interface..."
+     
+            ▓▒░ STAND BY ░▒▓`
+        ];
+
+        // Anton's ASCII face (embedded directly)
+        const antonAsciiArt = `                                                                            
+                                                                            
+                                                                            
+                                                                            
+                                                                            
+                                                                            
+                                .,:llo;.                                    
+                              ;odc;:;;.........                             
+                             od,c;;:;,......c...                            
+                            ;d;lc,;;,,.  ...O...                            
+                            lc'dl;;:;:......X,..                            
+                            l:,od;,;;:'....,M'..                            
+                            :;,:Oc,;;;,....dN...                            
+                          ..''.oxOxc;,.......: . :                          
+                           '.' . .:od,.....    ..,                          
+                           ..d;'cl,  cO  .;o; ..                            
+                            .ckllc;',0X........                             
+                              '';;;,;KN.......                              
+                              ,.,:,'';c......                               
+                              .,.,,'... ..  ..                              
+                               . ;;,;;,,....                                
+                                 .';;,,.. .                                 
+                                   .''..                                    
+                                                                            
+                                                                            
+                ';;     :,    .c, 'ccccll.  'codl,   'l,     ,l.            
+               .ooxl    xOO:  .Ko :kOKKOO. kXl,,lX0. cXX0:   dX'            
+              .ll.lk:   x0,d0l:Ko   .KO   ;Xx    oXo cXc;OKo.dX'            
+              cl;;:ok,  x0  .o0Ko   .KO    OKl''cK0. cX:  'xXKX'            
+             ';.    lo. lo    .c:   .do     ,oxxo;   ;x'    .ox.            
+                                                                            
+                                                                            
+                                                                            
+                                                                            
+                                                                            
+                                                                      ,,;.  
+                                                                       ..   
+                                                                            `;
+
+        let currentPhase = 0;
+
+        // Apply animation to ASCII art
+        function animateAsciiArt(animationType = 'matrix-rain') {
+            // Remove any existing animation classes
+            asciiArt.classList.remove('matrix-rain', 'glitch-effect', 'fade-out');
+            
+            // Force reflow to ensure class removal takes effect
+            asciiArt.offsetHeight;
+            
+            // Add the new animation class
+            asciiArt.classList.add(animationType);
+        }
+
+        // Progress through loading phases
+        function nextLoadingPhase() {
+            if (currentPhase < loadingPhases.length) {
+                const currentContent = loadingPhases[currentPhase];
+                
+                // Update content directly
+                asciiArt.textContent = currentContent;
+                
+                // Apply different animations for different phases
+                if (currentPhase === 0) {
+                    // Initialization
+                    animateAsciiArt('matrix-rain');
+                } else if (currentPhase === 1) {
+                    // Connecting to matrix
+                    animateAsciiArt('glitch-effect');
+                } else if (currentPhase === 2) {
+                    // Systems ready - preparing for Anton's face
+                    animateAsciiArt('matrix-rain');
+                }
+                
+                currentPhase++;
+                setTimeout(nextLoadingPhase, 2000);
+            } else {
+                // Show Anton's ASCII face after preloading
+                showAntonFace();
+            }
+        }
+
+        // Show Anton's ASCII face as final loading phase
+        function showAntonFace() {
+            asciiArt.textContent = antonAsciiArt;
+            animateAsciiArt('matrix-rain');
+            
+            // Hold on Anton's face for a dramatic pause, then fade out completely
+            setTimeout(() => {
+                transitionToMainSite();
+            }, 4000);
+        }
+
+        // Transition to main website
+        function transitionToMainSite() {
+            // Fade out the loader completely
+            loader.style.transition = 'opacity 1s ease-out';
+            loader.style.opacity = '0';
+            
+            setTimeout(() => {
+                loader.style.display = 'none';
+                mainContent.style.display = 'block';
+                mainContent.style.opacity = '0';
+                mainContent.style.transition = 'opacity 1s ease-in';
+                
+                // Fade in the main content
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+                    antonFace.style.animation = 'glow 2s ease-in-out infinite alternate';
+                }, 50);
+            }, 1000);
+        }
+
+        // Loading sequence
+        function startLoadingSequence() {
+            // Start progressive loading phases directly
+            nextLoadingPhase();
+        }
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add some interactive hover effects
+        document.querySelectorAll('.feature-card, .pricing-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Start the show
+        startLoadingSequence();
+
+        // Dock-style launcher toggle
+        (function enableDockToggle() {
+            function toggleDock() {
+                const isOpen = dockLauncher.classList.toggle('open');
+                dockStack.setAttribute('aria-hidden', String(!isOpen));
+            }
+
+            dockToggle.addEventListener('click', toggleDock);
+        })();
+
+        // Dim other items when a sub-fan is open
+        (function enableSubFanFocus() {
+            const topItems = Array.from(document.querySelectorAll('.dock-item'));
+
+            function setActive(item) {
+                topItems.forEach((entry) => entry.classList.remove('active'));
+                dockLauncher.classList.remove('sub-open');
+
+                if (item && item.classList.contains('has-sub')) {
+                    item.classList.add('active');
+                    dockLauncher.classList.add('sub-open');
+                }
+            }
+
+            topItems.forEach((item) => {
+                item.addEventListener('mouseenter', () => {
+                    setActive(item);
+                });
+            });
+        })();
+
+        // Add some Anton-style console messages
+        console.log("🤖 Anton Volkov here - I see you're checking the console. Smart move.");
+        console.log("💡 Tip: Real developers always inspect the source. I respect that.");
+        console.log("🔧 Want to see how the sausage is made? This site uses vanilla JS - no frameworks, just pure craftsmanship.");
+        console.log("😄 Fun fact: I debugged this code faster than most people debug their coffee machine.");
+    </script>
+</body>
+</html>
