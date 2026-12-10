@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Anton is a macOS workspace for coding with agents. Keep your repository, conversation, browser references and model connections together.">
+  <meta name="description" content="Anton is a macOS workspace for coding with agents. Keep your repository, conversation, subagent runs, browser references and model connections together.">
   <meta name="theme-color" content="#f5f5f2">
   <title>Anton — A workspace for coding with agents</title>
   <link rel="icon" href="assets/anton-app-icon.png" type="image/png">
@@ -19,6 +19,7 @@
     <nav aria-label="Main navigation">
       <a href="#workspace">Workspace</a>
       <a href="#models">Models</a>
+      <a href="#live-runs">Live runs</a>
       <a href="#install">Install</a>
       <a class="nav-source" href="https://github.com/AntonFoundry/antoncode">Source <span aria-hidden="true">↗</span></a>
     </nav>
@@ -29,16 +30,16 @@
       <div class="hero-copy">
         <p class="eyebrow">Anton for macOS</p>
         <h1 id="hero-title">A workspace for coding with agents.</h1>
-        <p class="lede">Keep your repository, coding session and reference material together. Anton brings the DeepSeek Harness into a desktop workspace you can shape around the task.</p>
+        <p class="lede">Keep your repositories, long-running subagent goals, trajectory inspection, browser references and model connections together in one local macOS workspace.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="https://github.com/AntonFoundry/antoncode/releases/latest/download/Anton-macos-arm64.dmg">Download for Apple silicon <span aria-hidden="true">↓</span></a>
           <a class="text-link" href="https://github.com/AntonFoundry/antoncode">View source <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="requirements">macOS 13 or later <span aria-hidden="true">·</span> Apple silicon <span aria-hidden="true">·</span> Open source</p>
+        <p class="requirements">macOS 13 or later <span aria-hidden="true">·</span> Apple silicon <span aria-hidden="true">·</span> Hourly auto-updates</p>
       </div>
-      <figure class="hero-shot">
-        <img src="assets/screenshots/anton-home-chat.webp" width="1200" height="716" alt="Anton’s clean chat workspace, with the composer, workspace selector, permission mode and model selector visible">
-        <figcaption>Start a session in a dedicated workspace.</figcaption>
+      <figure class="hero-shot zoomable-shot">
+        <img src="assets/screenshots/anton-live-workspace.png" data-lightbox-caption="Live running Anton workspace — 207 subagents, nested Todo tree, file edit diffs, Ongoing Goal, and live token throughput telemetry." alt="Live running Anton workspace showing active coding session, nested Todo tree, diff cards, Ongoing Goal banner, and token throughput counters">
+        <figcaption>Captured from a running Anton macOS session with active repositories, Todo tree and subagents.</figcaption>
       </figure>
     </section>
 
@@ -46,17 +47,17 @@
       <div class="section-copy">
         <p class="eyebrow">01 / In context</p>
         <h2 id="browser-title">Keep a reference beside the conversation.</h2>
-        <p>Open a page in Anton’s context pane and keep it beside the session. The address bar, tabs and navigation controls stay within the workspace.</p>
+        <p>Open workspace files, a session terminal or an embedded browser inside Anton’s context pane and keep them beside the session.</p>
       </div>
-      <figure class="product-shot browser-shot">
-        <img src="assets/screenshots/anton-browser-detail.webp" width="1200" height="686" loading="lazy" alt="Anton’s embedded browser open to Google, with its context tabs, address bar and navigation controls visible">
+      <figure class="product-shot browser-shot zoomable-shot">
+        <img src="assets/screenshots/anton-browser-detail.webp" width="1200" height="686" loading="lazy" data-lightbox-caption="Embedded Browser — Inspect reference web pages and documentation directly in the Context pane." alt="Anton’s embedded browser open to Google, with its context tabs, address bar and navigation controls visible">
         <figcaption>Browser panel inside the Anton desktop app.</figcaption>
       </figure>
     </section>
 
     <section id="models" class="section section-models" aria-labelledby="models-title">
-      <figure class="product-shot models-shot">
-        <img src="assets/screenshots/anton-models-detail.webp" width="1200" height="1114" loading="lazy" alt="Anton’s live Models settings, showing provider controls and the provider list">
+      <figure class="product-shot models-shot zoomable-shot">
+        <img src="assets/screenshots/anton-models-detail.webp" width="1200" height="1114" loading="lazy" data-lightbox-caption="Models Settings — Toggle DeepSeek, OpenAI Codex, OpenRouter Free, OpenGateway, Anthropic, NVIDIA and custom endpoints." alt="Anton’s live Models settings, showing provider controls and the provider list">
         <figcaption>Models settings captured from the running app.</figcaption>
       </figure>
       <div class="section-copy">
@@ -68,16 +69,80 @@
     </section>
 
     <section class="session-tools" aria-labelledby="tools-title">
-      <p class="eyebrow">03 / At the composer</p>
-      <h2 id="tools-title">Put the next action where you need it.</h2>
-      <p>Type <code>/</code> to attach a file, set a goal, enter plan mode, change the session model or adjust its permission mode. Keep the interaction close to the work instead of hunting through menus.</p>
+      <div class="section-tools-copy">
+        <p class="eyebrow">03 / At the composer</p>
+        <h2 id="tools-title">Put the next action where you need it.</h2>
+        <p>Type <code>/</code> to attach a file, set a goal, enter plan mode, change the session model, inspect side questions with <code>/btw</code> or adjust its permission mode.</p>
+      </div>
+      <figure class="product-shot zoomable-shot">
+        <img src="assets/screenshots/anton-command-detail.webp" loading="lazy" data-lightbox-caption="Composer Slash Commands — Attach files or trigger /goal, /plan, /compact, /permission, /model, /export, and /btw." alt="Anton composer slash command popup showing File, Goal, Plan, Feedback, Compact, Permission, Model, Export, and btw">
+        <figcaption>Slash commands inline in the composer.</figcaption>
+      </figure>
+    </section>
+
+    <section id="live-runs" class="live-runs" aria-labelledby="live-runs-title">
+      <div class="live-runs-header">
+        <p class="eyebrow">04 / Running projects &amp; orchestration</p>
+        <h2 id="live-runs-title">Built for multi-agent work you can inspect.</h2>
+        <p>Real views captured directly from active local sessions running in Anton. Click any screenshot to inspect it at full resolution.</p>
+      </div>
+
+      <div class="live-runs-grid">
+        <article class="run-card">
+          <img src="assets/screenshots/anton-live-agents-grid.png" loading="lazy" data-lightbox-caption="Swarm Agents Board — Track active agents with Zoom and Stop controls alongside child subagent worker tiles." alt="Anton Agents board displaying an active agent and subagent tiles across the workspace">
+          <h3 class="run-card-title">Swarm Agents Board</h3>
+          <p class="run-card-desc">Watch running objectives with <code>Zoom</code> and <code>Stop</code> controls beside parallel subagent worker tiles.</p>
+        </article>
+
+        <article class="run-card">
+          <img src="assets/screenshots/anton-live-trajectory.png" loading="lazy" data-lightbox-caption="Execution Trajectory Timeline — Swimlanes for Input, Model, and Tools paired with turn-by-turn bash and status calls." alt="Anton Trajectory tab showing Input, Model, and Tools timeline swimlanes and structured tool calls">
+          <h3 class="run-card-title">Execution Trajectory Timeline</h3>
+          <p class="run-card-desc">Scrub Input, Model, and Tools tracks to inspect every turn, command argument, and tool response.</p>
+        </article>
+
+        <article class="run-card">
+          <img src="assets/screenshots/anton-live-agent-mail.png" loading="lazy" data-lightbox-caption="Workspace Agent Mail — Shared #general and #direct channels where subagents report modified files and build progress." alt="Anton Agent Mail tab showing workspace-wide broadcast messages between agents">
+          <h3 class="run-card-title">Workspace Agent Mail</h3>
+          <p class="run-card-desc">Follow <code>#general</code> broadcasts and <code>#direct</code> handoffs as subagents complete changes across packages.</p>
+        </article>
+
+        <article class="run-card">
+          <img src="assets/screenshots/anton-live-chat.png" loading="lazy" data-lightbox-caption="Active DeepSeek Harness Session — Nested Todo tree, subagent badge, token & context compaction telemetry, and cache hit rate." alt="Active DeepSeek Harness coding session showing 43 completed todos and token throughput telemetry">
+          <h3 class="run-card-title">Live Todo Tree &amp; Telemetry</h3>
+          <p class="run-card-desc">Keep goal progress, nested sub-tasks, context window usage, and prompt cache hit rates visible per turn.</p>
+        </article>
+
+        <article class="run-card">
+          <img src="assets/screenshots/anton-live-orchestration.png" loading="lazy" data-lightbox-caption="Subagent Orchestration Queue — Queued reasoning and interactive child tasks tracked per session." alt="Anton Orchestration tab showing queued subagent tasks">
+          <h3 class="run-card-title">Subagent Orchestration Queue</h3>
+          <p class="run-card-desc">Inspect queued reasoning and interactive subagent jobs dispatched from the active thread.</p>
+        </article>
+
+        <article class="run-card">
+          <img src="assets/screenshots/anton-live-context-files.png" loading="lazy" data-lightbox-caption="Three-Pane Context File Tree — Browse repository directories beside the live conversation and Todo tree." alt="Three-pane Anton workspace showing session chat alongside the repository files drawer">
+          <h3 class="run-card-title">Repository Context Drawer</h3>
+          <p class="run-card-desc">Explore repository directories side by side with active transcripts, terminals, and reference browser tabs.</p>
+        </article>
+
+        <article class="run-card">
+          <img src="assets/screenshots/anton-plugins-hub.png" loading="lazy" data-lightbox-caption="Plugins Hub — Built-in Subagent, Web search, Agent loop, and Shell settings plus experimental plugins." alt="Anton Plugins hub listing Subagent, Web search, Agent loop, Shell, and experimental plugins">
+          <h3 class="run-card-title">Plugins &amp; Experimental Capabilities</h3>
+          <p class="run-card-desc">Configure Subagent, Web search, Agent loop, Shell, Agent teams, Voice input, and custom plugin indexes.</p>
+        </article>
+
+        <article class="run-card">
+          <img src="assets/screenshots/anton-sticky-notes.png" loading="lazy" data-lightbox-caption="Workspace Sticky Notes — Capture quick engineering notes locally inside the workspace." alt="Anton Sticky notes board showing yellow sticky note composer">
+          <h3 class="run-card-title">Workspace Sticky Notes</h3>
+          <p class="run-card-desc">Jot follow-up ideas or reminders directly inside the workspace with <code>⌘↵</code> without switching apps.</p>
+        </article>
+      </div>
     </section>
 
     <section id="install" class="install" aria-labelledby="install-title">
       <div>
         <p class="eyebrow">Get started</p>
         <h2 id="install-title">Install Anton.</h2>
-        <p>Download the Apple silicon disk image, open it and drag Anton into Applications.</p>
+        <p>Download the Apple silicon disk image, open it and drag Anton into Applications. Version 0.1.2 and later check GitHub Releases hourly.</p>
       </div>
       <div class="install-details">
         <a class="button button-primary" href="https://github.com/AntonFoundry/antoncode/releases/latest/download/Anton-macos-arm64.dmg">Download the latest release <span aria-hidden="true">↓</span></a>
@@ -92,5 +157,62 @@
     <span>Built by Anton Foundry</span>
     <a href="https://github.com/AntonFoundry/antoncode">GitHub <span aria-hidden="true">↗</span></a>
   </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <div class="lightbox-frame">
+      <img id="lightbox-img" src="" alt="">
+      <div class="lightbox-bar">
+        <span id="lightbox-caption"></span>
+        <div class="lightbox-actions">
+          <button class="lightbox-btn" id="lb-prev" type="button">← Prev</button>
+          <button class="lightbox-btn" id="lb-next" type="button">Next →</button>
+          <button class="lightbox-btn" id="lb-close" type="button">Close (Esc)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const imgs = Array.from(document.querySelectorAll('.zoomable-shot img, .run-card img'));
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightbox-img');
+      const lbCaption = document.getElementById('lightbox-caption');
+      const lbPrev = document.getElementById('lb-prev');
+      const lbNext = document.getElementById('lb-next');
+      const lbClose = document.getElementById('lb-close');
+      let current = -1;
+
+      function openAt(idx) {
+        if (!imgs.length) return;
+        current = (idx + imgs.length) % imgs.length;
+        const target = imgs[current];
+        lbImg.src = target.getAttribute('src');
+        lbImg.alt = target.getAttribute('alt') || 'Anton screenshot';
+        lbCaption.textContent = target.getAttribute('data-lightbox-caption') || target.getAttribute('alt') || '';
+        lightbox.classList.add('open');
+      }
+
+      imgs.forEach((img, index) => {
+        img.addEventListener('click', () => openAt(index));
+      });
+
+      function close() {
+        lightbox.classList.remove('open');
+        lbImg.src = '';
+      }
+
+      lbPrev.addEventListener('click', () => openAt(current - 1));
+      lbNext.addEventListener('click', () => openAt(current + 1));
+      lbClose.addEventListener('click', close);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) close(); });
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        if (e.key === 'ArrowLeft') openAt(current - 1);
+        if (e.key === 'ArrowRight') openAt(current + 1);
+      });
+    })();
+  </script>
 </body>
 </html>
